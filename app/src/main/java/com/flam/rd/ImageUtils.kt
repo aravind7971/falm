@@ -53,4 +53,22 @@ object ImageUtils {
         }
         return nv21
     }
+
+    fun rgbaToPngBase64(rgba: ByteArray, width: Int, height: Int): String {
+        val bmp = android.graphics.Bitmap.createBitmap(width, height, android.graphics.Bitmap.Config.ARGB_8888)
+        val buf = java.nio.ByteBuffer.wrap(rgba)
+        bmp.copyPixelsFromBuffer(buf)
+        val baos = java.io.ByteArrayOutputStream()
+        bmp.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, baos)
+        val bytes = baos.toByteArray()
+        return android.util.Base64.encodeToString(bytes, android.util.Base64.NO_WRAP)
+    }
+
+    fun saveBytesToFile(ctx: android.content.Context, bytes: ByteArray, name: String): java.io.File {
+        val dir = java.io.File(ctx.getExternalFilesDir(null), "frames")
+        if (!dir.exists()) dir.mkdirs()
+        val file = java.io.File(dir, name)
+        java.io.FileOutputStream(file).use { it.write(bytes) }
+        return file
+    }
 }

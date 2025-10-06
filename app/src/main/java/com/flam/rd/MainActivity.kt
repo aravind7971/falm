@@ -10,6 +10,7 @@ class MainActivity : Activity(), TextureView.SurfaceTextureListener {
     private lateinit var textureView: TextureView
     private lateinit var glSurface: GLPreviewView
     private lateinit var cameraHelper: CameraHelper
+    private var savedOnce = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -33,6 +34,19 @@ class MainActivity : Activity(), TextureView.SurfaceTextureListener {
             val processed = NativeBridge.processFrame(nv21, w, h)
             // pass processed bytes to GL view
             glSurface.updateFrame(processed, w, h)
+
+            if (!savedOnce) {
+                savedOnce = true
+                try {
+                    val b64 = ImageUtils.rgbaToPngBase64(processed, w, h)
+                    android.util.Log.i("MainActivity", "Base64 (first 80): ${'$'}{b64.take(80)}...")
+                    val pngBytes = android.util.Base64.decode(b64, android.util.Base64.NO_WRAP)
+                    val file = ImageUtils.saveBytesToFile(this, pngBytes, "processed_first.png")
+                    android.util.Log.i("MainActivity", "Saved PNG: ${'$'}file")
+                } catch (t: Throwable) {
+                    android.util.Log.e("MainActivity", "Save failed", t)
+                }
+            }
         }
     }
 
